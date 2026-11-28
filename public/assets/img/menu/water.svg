@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="90%"><stop offset="0" stop-color="#4aa3d6"/><stop offset="1" stop-color="#1c4f7a"/></radialGradient>
+    <radialGradient id="p" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e4da"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <circle cx="330" cy="40" r="70" fill="#ffffff" opacity=".07"/>
+  <circle cx="60" cy="270" r="90" fill="#000000" opacity=".08"/>
+  <ellipse cx="200" cy="168" rx="118" ry="100" fill="#000" opacity=".18"/>
+  <circle cx="200" cy="155" r="108" fill="url(#p)"/>
+  <circle cx="200" cy="155" r="84" fill="none" stroke="#d9d2c4" stroke-width="2"/>
+  <text x="200" y="190" font-size="104" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">💧</text>
+</svg>
