@@ -100,9 +100,9 @@ render('head', ['title' => 'Order', 'bodyClass' => 'store', 'css' => ['store']])
     <?php if (!$cat && $search === ''): ?>
       <section class="hero">
         <div style="position:relative;z-index:1">
-          <div class="eyebrow">Hello, <?= e($firstName) ?> · <?= e(setting('branch_name')) ?></div>
-          <h1>What are you <em>craving</em> today?</h1>
-          <p>Order online, then pay and claim at the 9th-floor counter. Your ₱<?= $mealPrice ?> student meal comes with rice, two ulam, fruit and a drink.</p>
+          <div class="eyebrow">Hello, <?= e($firstName) ?>!</div>
+          <h1>Meal starts at <em>₱<?= $mealPrice ?></em> Order Now!</h1>
+          <p>Your student meal comes with rice, two dishes, fruit and a drink.</p>
           <div class="cta">
             <?php if ($meal): ?><button class="btn btn-yellow btn-lg" data-meal="<?= (int) $meal['id'] ?>" <?= $meal['sold_out'] ? 'disabled' : '' ?>>Build my ₱<?= $mealPrice ?> meal →</button><?php endif; ?>
             <a class="btn btn-lg btn-ghost-dark" href="#favorites">See favorites</a>
@@ -110,7 +110,7 @@ render('head', ['title' => 'Order', 'bodyClass' => 'store', 'css' => ['store']])
         </div>
         <div class="hero-plate">
           <img src="<?= e(img_url($meal['image_path'] ?? null)) ?>" alt="Student meal">
-          <div class="price-badge"><div><b>₱<?= $mealPrice ?></b><small>Student meal</small></div></div>
+          <div class="price-badge"><div><b>₱<?= $mealPrice ?></b><small>MEAL</small></div></div>
           <div class="hero-tag">🕐<div><b>Claim within <?= setting_int('order_expiry_minutes', 60) ?> min</b>Pay cash at the counter</div></div>
         </div>
       </section>
@@ -119,12 +119,12 @@ render('head', ['title' => 'Order', 'bodyClass' => 'store', 'css' => ['store']])
       <section class="meal-feature">
         <img src="<?= e(img_url($meal['image_path'])) ?>" alt="">
         <div class="body">
-          <div class="eyebrow">Meals · Today’s ulam</div>
+          <div class="eyebrow">Meals · Today’s dish</div>
           <h3>Student Meal — ₱<?= $mealPrice ?></h3>
-          <div class="includes"><span>🍚 Rice</span><span>🍲 Two ulam</span><span>🍉 Fruit slice</span><span>🥤 Drink</span></div>
-          <p class="muted small" style="margin:0 0 10px">Available ulam today:
+          <div class="includes"><span>🍚 Rice</span><span>🍲 Two dishes</span><span>🍉 Fruit slice</span><span>🥤 Drink</span></div>
+          <p class="muted small" style="margin:0 0 10px">Available dishes today:
             <?= e(implode(' · ', array_map(fn($c) => $c['name'] . ((int) $c['can_order'] ? '' : ' (sold out)'), $components))) ?></p>
-          <button class="btn btn-primary" data-meal="<?= (int) $meal['id'] ?>" <?= $meal['sold_out'] ? 'disabled' : '' ?>>Choose 2 ulam</button>
+          <button class="btn btn-primary" data-meal="<?= (int) $meal['id'] ?>" <?= $meal['sold_out'] ? 'disabled' : '' ?>>Choose 2 dishes</button>
         </div>
       </section>
       <?php endif; ?>
@@ -198,9 +198,8 @@ render('head', ['title' => 'Order', 'bodyClass' => 'store', 'css' => ['store']])
 <div class="modal" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
   <div class="modal-card">
     <div class="picker-head">
-      <div class="eyebrow">Meals · ₱<?= $mealPrice ?></div>
-      <h3 id="pickerTitle">Choose your 2 ulam</h3>
-      <p class="muted small" style="margin:4px 0 0">Includes rice, one slice of fruit and one drink. Pick exactly two different ulam.</p>
+      <h3 id="pickerTitle">Choose your 2 dishes</h3>
+      <p class="muted small" style="margin:4px 0 0">Includes rice, one slice of fruit and one drink. Pick exactly two different dishes.</p>
     </div>
     <div class="ulam-grid" id="ulamGrid"></div>
     <div class="picker-foot">

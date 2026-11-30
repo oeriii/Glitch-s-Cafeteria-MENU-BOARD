@@ -1,513 +1,191 @@
-
-Whoow Sabaw Glitch’s Cafeteria
-
-Easy-to-Understand Project README
-
-This project is an online ordering website and cashier system for the
-cafeteria on the 9th floor of CIIT’s Glitch Tower.
-
-It was made using PHP, MySQL/MariaDB, HTML, CSS, and JavaScript. The
-website has three main parts:
-
-  -----------------------------------------------------------------------
-  Part of the system      Who uses it?            Where to go
-  ----------------------- ----------------------- -----------------------
-  Student website         CIIT students           /login.php then
-                                                  /index.php
-
-  Staff POS (cashier      Cafeteria staff         /staff-login.php then
-  screen)                                         /pos/index.php
-
-  Manager dashboard       Cafeteria manager       /staff-login.php then
-                                                  /admin/index.php
-  -----------------------------------------------------------------------
-
-Important: Students do not pay online. They place their orders on the
-website, pay in cash at the counter, and collect their food within 60
-minutes.
-
-Google sign-in for students is already set up in the deployed version.
-You do not need to create Google login credentials again.
-
-------------------------------------------------------------------------
-
-1. What you need to run the project
-
-If you want to run the project on your own computer, you need:
-
--   PHP 8.1 or newer.
--   MySQL 8 or MariaDB 10.6 or newer.
--   PHP extensions: pdo_mysql, curl, fileinfo, and mbstring.
--   XAMPP is a convenient option because it includes Apache, PHP, and
-    MySQL.
-
-2. Running the project with XAMPP
-
-1.  Copy the glitchs-cafeteria project folder into XAMPP’s htdocs
-    folder.
-
-2.  Open the XAMPP Control Panel.
-
-3.  Start Apache and MySQL.
-
-4.  Open phpMyAdmin in your browser.
-
-5.  Create a database named glitchs_cafeteria. If phpMyAdmin asks for a
-    collation, choose utf8mb4_unicode_ci.
-
-6.  Open the new database and import these files in this order:
-
-    -   sql/schema.sql
-    -   sql/seed.sql
-
-7.  Copy .env.example and rename the copy to .env.
-
-8.  Open .env and check the local settings. For a normal XAMPP setup,
-    they may look like this:
-
-        APP_URL=http://localhost/glitchs-cafeteria
-        DB_USER=root
-        DB_PASS=
-
-9.  Visit http://localhost/glitchs-cafeteria/ in your browser.
-
-The root .htaccess file sends website requests to the public folder. It
-also blocks visitors from directly opening private project folders and
-files such as src/, sql/, bin/, and .env.
-
-3. Another way to run it: PHP’s built-in server
-
-You can also run the project without using XAMPP’s Apache server. Open a
-terminal in the project folder and run:
-
-    cp .env.example .env
-
-Edit .env if your database username or password is different. Then
-create the database:
-
-    mysql -u root -e "CREATE DATABASE glitchs_cafeteria CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-
-Install the database tables and sample data:
-
-    php bin/install.php --yes
-
-Warning: The install command removes existing tables before creating
-them again. Do not run it on a database that contains data you need to
-keep.
-
-Start the website:
-
-    php -S localhost:8000 -t public
-
-Then open http://localhost:8000.
-
-4. Demo accounts for local testing
-
-These accounts are for testing the local project:
-
-  Account type   Email                                Password
-  -------------- ------------------------------------ -----------------
-  Staff          staff.demo@glitchscafeteria.test     StaffDemo123!
-  Manager        manager.demo@glitchscafeteria.test   ManagerDemo123!
-
-The manager also needs a separate authorization code before permanently
-deleting an order. The default code is:
-
-    GLITCH-DELETE-2026
-
-Change this code before using the system for real. To create a secure
-hashed version of your new code, run:
-
-    php bin/hash-code.php "YOUR-NEW-CODE"
-
-Copy the output line into .env. The system stores the hashed version,
-not the original code. The code is not placed in the website’s visible
-frontend files or directly in the database.
-
-------------------------------------------------------------------------
-
-5. Automatic tasks the system should run
-
-Orders automatically expire after 60 minutes. The system sets an expiry
-time when an order is created.
-
-The expiry check also runs when someone uses the student website, staff
-POS, or manager dashboard. This means the system can still check orders
-while someone has the website open.
-
-It is also recommended to schedule these commands so they can run even
-when nobody is using the website:
-
-    * * * * *  php /path/to/glitchs-cafeteria/bin/expire-orders.php  >/dev/null 2>&1
-    0 3 * * *  php /path/to/glitchs-cafeteria/bin/purge-student-data.php >/dev/null 2>&1
-
--   The first command checks for expired orders every minute.
--   The second command runs the student-data cleanup once a day at 3:00
-    AM.
-
-On Windows, you can use Task Scheduler to run the expiry command:
-
-    C:\xampp\php\php.exe C:\xampp\htdocs\glitchs-cafeteria\bin\expire-orders.php
-
-------------------------------------------------------------------------
-
-6. What students can do
-
-The student website is where students browse the menu and place orders.
-
--   The page has a navigation bar, food categories, a promotional
-    banner, food pictures, and a search feature.
--   The cart stays visible on the right side. On phones, it appears as a
-    bar at the bottom.
--   The only food categories are Meals, Snacks, and Drinks. There are no
-    Party Tray, Catering, Sizzling, or Paluto sections.
--   The ₱80 Student Meal includes rice, two ulam, one slice of fruit,
-    and one drink.
--   Students must choose exactly two different ulam options. Both
-    choices must be available.
--   The system checks the ulam choices when the student adds the meal to
-    the cart and again when they check out. This prevents invalid
-    choices from being submitted.
--   During checkout, a panel shows the order summary. Students can add
-    notes and agree to pay at the counter.
--   After ordering, students see a confirmation page. It shows their
-    order number, a 60-minute countdown, order details, total price, and
-    instructions for claiming the food.
--   Students can follow the order status: Received → Ready → Claimed.
--   Students can also view their previous orders.
--   Students can cancel an order only while its status is NEW.
-
-7. What cafeteria staff can do
-
-The staff POS is designed mainly for tablets and the cashier counter.
-
--   New orders show up automatically. Staff do not need to refresh the
-    page. The screen checks for new orders every 3 seconds and can play
-    a sound when an order arrives.
--   Each order shows its order number, student’s name, partly hidden
-    student number, ordered items, selected ulam, total price, order
-    time, countdown, and current status.
--   Staff can use the buttons shown on each order:
-    -   CANCEL ORDER: cancel the order.
-    -   READY FOR PICKUP: tell the student the food is ready.
-    -   CLAIMED: mark the order as collected and paid.
--   When staff press CLAIMED, the system asks them to confirm the
-    payment by pressing CONFIRM ₱200 PAID. The displayed confirmation
-    amount is based on the order total. Staff cannot change the payment
-    amount.
--   When cancelling, staff may enter a reason. The cancelled order is
-    still saved in the records, and its reserved stock is returned.
--   Staff can switch between tabs for Active, New, Ready, Today’s
-    History, and Availability.
--   In the Availability tab, staff can quickly mark products and ulam as
-    AVAILABLE or SOLD OUT.
--   Orders with less than 3 minutes remaining turn red.
--   Expired orders are automatically removed from the active order list.
-
-8. What the manager can do
-
-The manager dashboard is used to monitor sales, manage the menu, and
-control the system.
-
-Overview
-
-The main page shows useful information such as:
-
--   Sales for the day.
--   Number of orders.
--   Orders that are still waiting.
--   Orders that have been claimed.
--   Current active orders.
--   Best-selling products.
--   Most selected ulam.
--   Items with low stock.
-
-Orders
-
-The manager can:
-
--   View orders and filter them by status or date.
--   Search using the order number, student’s name, or student number.
--   Move through order pages using pagination.
--   Open an order to see its details and status history.
--   Download order records as a CSV file, which can be opened in
-    spreadsheet programs such as Excel.
-
-The CSV export has protection against formula injection. This helps
-prevent spreadsheet programs from treating dangerous text as a command.
-
-Menu
-
-The manager can:
-
--   Add new products or edit existing ones.
--   Upload product pictures.
--   Change prices and stock quantities.
--   Mark products as featured.
--   Mark products as available or sold out.
--   Manage the ulam choices.
--   Change category names, descriptions, order, and visibility.
-
-Uploaded images must be JPG, PNG, or WEBP files and must be 3 MB or
-smaller. The system checks the file type and gives the uploaded image a
-random filename. PHP files are blocked from running inside the uploads
-folder.
-
-Availability
-
-The manager can quickly change whether products and ulam are available
-and update their stock.
-
-Settings
-
-The manager can change:
-
--   Cafeteria branch details.
--   Notification preferences.
--   Whether the system accepts new orders.
--   How many minutes students have to claim an order.
--   The maximum number of units of one product per checkout.
--   Checkout limits to prevent repeated requests.
--   The waiting period after too many cancellations.
--   Staff accounts, including creating accounts, deactivating accounts,
-    and resetting passwords.
--   Student-data retention settings.
--   Recent activity records.
-
-Permanently deleting an order
-
-Permanent deletion is restricted. The person must be logged in as a
-manager, enter the separate authorization code, and provide a reason.
-
-The system records the manager, date and time, order number, reason, and
-a copy of the order details in the audit log.
-
-------------------------------------------------------------------------
-
-9. Rules that help prevent misuse
-
-The system checks these rules on the server, not just in the browser.
-This matters because someone could try to bypass the website buttons and
-send requests directly.
-
-  -----------------------------------------------------------------------
-  Rule                                What it means
-  ----------------------------------- -----------------------------------
-  One active order per student        A student can only have one order
-                                      with a NEW or READY status at a
-                                      time.
-
-  Maximum of 5 units per product      A checkout can contain up to 5
-                                      units of one product. The manager
-                                      can change this limit.
-
-  Checkout limit                      A student can only submit a limited
-                                      number of checkouts within 10
-                                      minutes. The default is 5.
-
-  Cancellation cooldown               After 3 cancellations within 24
-                                      hours, the student may have to wait
-                                      before ordering again.
-
-  No duplicate checkout               A unique ID is used to stop the
-                                      same checkout from being submitted
-                                      twice.
-
-  No editing submitted orders         Students cannot change an order
-                                      after submitting it. They can only
-                                      cancel it while it is NEW.
-
-  Check stock before checkout         The system checks stock and
-                                      availability again before accepting
-                                      an order.
-
-  Return reserved stock               If an order is cancelled or
-                                      expires, its reserved stock is
-                                      returned.
-  -----------------------------------------------------------------------
-
-10. Staff and manager access
-
-Staff and managers do not have the same permissions.
-
-Staff can: - View orders. - Cancel orders. - Mark orders as ready. -
-Mark orders as claimed. - Change product and ulam availability.
-
-Staff cannot: - Permanently delete orders. - Change completed
-transactions. - Edit payment amounts. - Open manager pages. - Export
-manager reports. - Use manager-only API actions.
-
-If staff try to access a restricted page or send a restricted request
-directly, the server rejects it with a 403 Forbidden response.
-
-------------------------------------------------------------------------
-
-11. How the system protects information
-
-The project includes several security measures:
-
--   Passwords are stored as secure bcrypt hashes. The system can update
-    older password hashes when a user logs in.
--   Staff login attempts are limited to 5 failed attempts within 15
-    minutes for each email/IP combination.
--   Sessions use security settings to make them harder to steal or
-    reuse. The session ID changes after login, and inactive sessions
-    expire after 2 hours.
--   The system uses CSRF tokens on form submissions and API requests.
-    These help prevent another website from secretly submitting actions
-    using a user’s session.
--   Database queries use PDO prepared statements. These help protect the
-    database from SQL injection.
--   The server checks user input and permissions on every page and
-    request.
--   Security headers help prevent certain browser-based attacks.
--   The staff POS only displays partly hidden student numbers. Full
-    student numbers are visible only to the student and manager.
--   The audit log records important actions such as logins, order
-    changes, price changes, availability changes, settings updates,
-    staff changes, exports, deletions, and data cleanup.
-
-------------------------------------------------------------------------
-
-12. Student data cleanup
-
-The manager dashboard has a Student data retention setting. It stores
-the approved pilot end date and how long student information should be
-kept afterward.
-
-When the manager uses Secure removal, the system:
-
--   Deletes student accounts and profiles.
--   Replaces student names on old orders with Removed student.
--   Clears student numbers and order notes from those old orders.
--   Keeps sales totals so they can still be used in reports.
--   Does not delete active orders.
-
-Secure removal requires the manager’s authorization code and requires
-the manager to type PURGE.
-
-You can also run the cleanup commands from the terminal:
-
-    php bin/purge-student-data.php
-
-This removes eligible inactive student data.
-
-    php bin/purge-student-data.php --all
-
-This is for cleaning up all eligible student data at the end of the
-pilot. It normally runs only after the pilot end date and the retention
-period have passed. The --force option can override that timing check,
-so use it carefully.
-
-Set the dates and retention period based on the school’s approval
-letter.
-
-------------------------------------------------------------------------
-
-13. Testing the project
-
-The project has an end-to-end test with 69 checks. It tests the main
-ordering process and several security rules.
-
-Start the local server:
-
-    php -S 127.0.0.1:8000 -t public
-
-In another terminal, run:
-
-    php tests/e2e.php
-
-Warning: The test resets the database. Do not run it on a database
-containing information you want to keep.
-
-The test checks:
-
--   Sign-in restrictions and student registration.
--   Browsing the menu.
--   Ordering the ₱80 Student Meal.
--   Rejecting one ulam, three ulam, or duplicate ulam choices.
--   Cart quantity limits.
--   Checkout and order number creation.
--   Protection against duplicate checkout submissions.
--   New orders appearing in the staff POS.
--   Marking an order as ready and then claimed with payment.
--   Order expiry after 60 minutes and returning reserved stock.
--   Cancellation cooldowns and checkout limits.
--   Login lockout after too many failed attempts.
--   Staff and manager permission restrictions.
--   CSRF protection and attempts to bypass the normal website using
-    direct API requests.
--   Manager reports, CSV export, and protected order deletion with audit
-    records.
-
-------------------------------------------------------------------------
-
-14. Project folder guide
-
-Here is a simple explanation of the main folders and files:
-
-    public/                 Files that the website can show to visitors
-      index.php             Student menu and storefront
-      order.php             Order confirmation page
-      orders.php            Student order history
-      login.php             Student login page
-      register.php          Student registration page
-      staff-login.php       Staff and manager login page
-      logout.php            Logs the user out
-      auth/                 Login-related files, including Google sign-in
-      pos/index.php         Staff cashier screen
-      admin/                Manager dashboard pages
-      api/                  Files that handle requests from the website
-      assets/               CSS, JavaScript, and images
-      uploads/products/     Product pictures uploaded by the manager
-
-    src/                    Main PHP code used by different parts of the system
-    sql/schema.sql          Instructions for creating the database tables
-    sql/seed.sql            Sample accounts, menu items, and starting settings
-    bin/                    Commands for installation and automatic cleanup tasks
-    tests/e2e.php           Automated test for the complete ordering process
-
-Database tables
-
-The database stores different kinds of information in separate tables:
-
--   roles: staff and manager roles.
--   users: login accounts.
--   student_profiles: student information.
--   menu_categories: food categories.
--   products: food and drink items.
--   inventory: stock information.
--   meal_components: available ulam choices.
--   cart_items and cart_item_components: items currently in a cart and
-    their selected options.
--   orders: order records.
--   order_items: items included in an order, including the price at the
-    time of ordering.
--   order_item_components: selected ulam saved with an order.
--   payments: payment records.
--   audit_logs: records of important actions.
--   system_settings: system configuration.
--   login_attempts: records used to limit repeated login attempts.
--   rate_limits: records used to limit repeated actions.
-
-------------------------------------------------------------------------
-
-15. Before using the system for real
-
-Before opening the system for actual use:
-
--   Replace the sample menu pictures with real food photos. The current
-    pictures are illustrated placeholders. You can change them in Menu →
-    Edit → Image.
--   Set APP_ENV=production in the environment settings.
--   Use HTTPS so information sent between the browser and server is
-    encrypted.
--   Change the manager’s default deletion authorization code.
--   Replace or deactivate the demo staff and manager accounts through
-    Settings → Staff management.
--   Make sure the database and student-data retention settings match the
-    school’s approved requirements.
-
-The project uses Montserrat and Playfair Display fonts from Google
-Fonts. If the website is offline and cannot load them, it uses fallback
-fonts instead.
+# Whoow Sabaw Glitch's Cafeteria: Ordering & POS System
+
+This is the online ordering and counter POS for the cafeteria on the 9th floor of CIIT (Glitch Tower).
+**PHP 8 · MySQL/MariaDB · PDO · HTML/CSS/vanilla JS.** It is one web application with three role-based experiences:
+
+| Experience | Who | Entry point |
+|---|---|---|
+| Student storefront | CIIT students (Google sign-in) | `/login.php` → `/index.php` |
+| Staff POS (tablet) | Counter staff | `/staff-login.php` → `/pos/index.php` |
+| Manager dashboard | Cafeteria manager | `/staff-login.php` → `/admin/index.php` |
+
+There is **no online payment**. Students order online, then pay in cash and claim their food at the counter within **60 minutes**.
+
+---
+
+## 1. Quick start (local)
+
+### Requirements
+- PHP 8.1+ with `pdo_mysql`, `curl`, `fileinfo`, `mbstring`
+- MySQL 8 or MariaDB 10.6+
+
+### Option A: XAMPP (Windows/macOS)
+1. Copy the `glitchs-cafeteria` folder into `htdocs/`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open phpMyAdmin and create a database named `glitchs_cafeteria` (collation `utf8mb4_unicode_ci`).
+4. Import `sql/schema.sql`, then `sql/seed.sql`.
+5. Copy `.env.example` to `.env` and set:
+   ```
+   APP_URL=http://localhost/glitchs-cafeteria
+   DB_USER=root
+   DB_PASS=
+   ```
+6. Visit `http://localhost/glitchs-cafeteria/`. The root `.htaccess` sends requests into `/public` and blocks `src/`, `sql/`, `bin/` and `.env`.
+
+### Option B: PHP built-in server
+```bash
+cp .env.example .env              # edit DB_* if needed
+mysql -u root -e "CREATE DATABASE glitchs_cafeteria CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+php bin/install.php --yes         # creates tables + seed data (DROPS existing tables)
+php -S localhost:8000 -t public
+```
+Open http://localhost:8000
+
+### Demo accounts (local only)
+| Role | Email | Password |
+|---|---|---|
+| Staff | staff.demo@glitchscafeteria.test | StaffDemo123! |
+| Manager | manager.demo@glitchscafeteria.test | ManagerDemo123! |
+
+**Manager deletion authorization code (default): `GLITCH-DELETE-2026`.** Change it before any real use:
+```bash
+php bin/hash-code.php "YOUR-NEW-CODE"     # paste the output line into .env
+```
+Only the bcrypt hash lives in `.env`. The code never appears in frontend code or the database.
+
+---
+
+## 2. Google sign-in for students
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → **Credentials** → *Create credentials* → **OAuth client ID** → *Web application*.
+2. **Authorized redirect URI:** `{APP_URL}/auth/google-callback.php`
+   (e.g. `http://localhost:8000/auth/google-callback.php`).
+3. On the OAuth consent screen, add the scopes `openid`, `email` and `profile`. If CIIT uses Google Workspace, choose **Internal** so only school accounts can sign in.
+4. Put the credentials in `.env`:
+   ```
+   GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=xxxx
+   ALLOWED_EMAIL_DOMAINS=ciit.edu.ph,ciit.ehu.ph
+   ```
+
+How the server verifies a sign-in (see `src/auth.php`):
+- Authorization Code flow with **PKCE**, plus `state` (CSRF) and `nonce` checks.
+- The ID token is checked with Google: audience, issuer, expiry, nonce and `email_verified`.
+- The email domain must be in `ALLOWED_EMAIL_DOMAINS`. This check runs on the server; the `hd` parameter is only a UI hint.
+- On first sign-in the student must enter a **unique student number** (`/register.php`). After that they go straight to the storefront.
+
+**Testing without Google credentials:** when `APP_ENV=local`, `GOOGLE_CLIENT_ID` is empty and `DEV_STUDENT_LOGIN=true`, the login page shows a clearly labelled *"Local testing only"* form. It simulates a verified Google identity and applies the same domain rules. It switches itself off as soon as Google credentials are set or `APP_ENV=production`.
+
+---
+
+## 3. Scheduled jobs (recommended)
+
+Orders expire **on the server**. Every order has an `expires_at` timestamp set by the database (`NOW() + 60 min`). Expiry runs on every order-related request (storefront, POS polling, dashboard), so the POS tablet alone keeps it running. Also add a cron job so expiry still happens when nobody has the site open:
+
+```cron
+* * * * *  php /path/to/glitchs-cafeteria/bin/expire-orders.php  >/dev/null 2>&1
+0 3 * * *  php /path/to/glitchs-cafeteria/bin/purge-student-data.php >/dev/null 2>&1
+```
+On Windows, use Task Scheduler with `C:\xampp\php\php.exe C:\xampp\htdocs\glitchs-cafeteria\bin\expire-orders.php`.
+
+---
+
+## 4. Features
+
+### Student storefront (reference video 0:40–1:05)
+- Top navigation, left category sidebar, large promotional banner, product cards with photos, search, and a **persistent cart on the right**. On phones the cart becomes a bottom bar.
+- **Only three categories: Meals, Snacks, Drinks.** Party Tray, Catering, Sizzling and Paluto do not exist anywhere in the app.
+- **₱80 Student Meal:** rice, two ulam, one slice of fruit and one drink. The ulam picker requires **exactly two different, available ulam**. The server checks this again when an item is added to the cart and again at checkout.
+- Checkout drawer slides in from the right, with the order summary, a notes field and a pay-at-counter agreement.
+- **Confirmation page:** a very large order number (e.g. `K440`), a large 60:00 countdown kept in sync with the server clock, order details, the total, how-to-claim steps and live status steps (Received → Ready → Claimed).
+- My Orders history. A student can cancel only while the order is still **NEW**.
+
+### Staff POS (tablet-first)
+- New orders appear **automatically, without refreshing** (it polls every 3 s and plays an optional chime).
+- Each card shows the order number, student name, masked student number (`••••0123`), items, selected ulam, total, time submitted, a live countdown and the status.
+- **CANCEL ORDER · READY FOR PICKUP · CLAIMED** are always visible on every card. They are never inside menus or modals.
+- **CLAIMED** needs a second tap: "CONFIRM ₱200 PAID". The payment record is always the order total. Staff cannot edit the amount.
+- Cancel asks for an optional reason inline. The record is kept and reserved stock is restored.
+- Tabs for Active / New / Ready / Today's history / **Availability** (one-tap AVAILABLE ⇄ SOLD OUT for products and ulam).
+- Orders under 3 minutes left turn red. Expired orders leave the queue automatically.
+
+### Manager dashboard (reference video 0:00–0:20)
+- **Overview:** daily sales, total orders, pending orders, claimed orders, live orders, top sellers, most-chosen ulam, low stock.
+- **Orders:** status filters, date range, search (order no. / name / student no.), pagination, a details drawer with timeline, **CSV export** (Excel-friendly, protected against formula injection).
+- **Menu:** add/edit products, image upload (JPG/PNG/WEBP ≤ 3 MB, MIME-checked, random filenames, PHP execution blocked in `/uploads`), prices, stock, featured items, availability toggles, ulam management, and category name/description/order/visibility.
+- **Availability:** quick toggles and stock updates.
+- **Settings:** branch details, notification preferences, order rules (accepting orders, expiry minutes, max units per product, checkout rate limit, cancellation cooldown), staff management (create, deactivate, reset password), data retention and secure removal, and a recent audit log.
+- **Permanent deletion** needs the manager role, the separate authorization code and a reason. It is written to `audit_logs` with the manager, time, order number, reason and a full snapshot of the order.
+
+### Abuse prevention (all enforced on the server)
+| Rule | Where |
+|---|---|
+| One active (NEW/READY) order per student | `checkout()` and a DB unique key on `orders.active_user_id` |
+| Max 5 units per product per checkout (configurable) | `cart_add`, `cart_set_qty`, `checkout` |
+| Checkout rate limit (5 per 10 min, configurable) | `rate_limits` table |
+| Cooldown after 3 cancellations in 24 h (configurable) | `cancellation_cooldown()` |
+| Duplicate submission protection | `idempotency_key` (UUID per checkout, unique in DB) |
+| Students cannot modify submitted orders | No such endpoint exists. Cancel is NEW-only. |
+| Stock and availability checked at checkout | `SELECT … FOR UPDATE` inside a transaction |
+| Stock reserved on order, restored on cancel/expire | `restore_stock()` (idempotent) |
+
+### Staff vs manager permissions
+Staff can view orders, cancel, mark ready, mark claimed and change availability.
+Staff **cannot** delete orders, change completed transactions, edit payment amounts, open `/admin/*`, export, or call manager APIs. Every one of these returns **403**, including direct API requests.
+
+---
+
+## 5. Security
+- `password_hash` (bcrypt) with rehash on login. Staff login is rate-limited to 5 failures per 15 min per email/IP.
+- Secure sessions: `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS, strict mode, ID regeneration on login, 2-hour idle timeout.
+- A CSRF token is required on every POST (forms and the JSON API).
+- PDO prepared statements everywhere (`ATTR_EMULATE_PREPARES=false`).
+- Server-side validation and role checks on every route (`require_role()`).
+- Security headers: `X-Frame-Options`, `nosniff`, `Referrer-Policy`.
+- Student data access is limited: the POS shows masked student numbers, and full numbers appear only to the manager and to the student.
+- The audit log covers logins, order lifecycle, price changes, availability, settings, staff changes, exports, deletions and purges.
+
+## 6. Student data retention (pilot condition)
+Settings → *Student data retention* stores the **pilot end date** and a **retention period**.
+*Secure removal* (manager code + typing `PURGE`) deletes student accounts and profiles and anonymises their past orders (name → "Removed student", student number and notes cleared). Sales totals stay for reporting. Active orders are never purged.
+CLI: `php bin/purge-student-data.php` (inactive students) or `--all` (end of pilot; runs only after pilot end + retention days unless `--force`).
+> Set the dates and period to match the school's approval letter.
+
+---
+
+## 7. Testing
+An end-to-end test covers the full workflow plus the security rules (69 checks):
+```bash
+php -S 127.0.0.1:8000 -t public &
+php tests/e2e.php            # WARNING: resets the database
+```
+It covers: domain-restricted sign-in → registration → browsing → ₱80 meal with two ulam (rejects 1, 3 or duplicate ulam) → cart limits → checkout → order number → duplicate-submit protection → staff POS feed → READY → CLAIMED with payment → expiry after 60 min (simulated by moving the timestamp back) with stock restore → cooldown, rate limits, login lockout → role isolation, CSRF and direct-API bypass attempts → manager reports, CSV, protected deletion with audit.
+
+---
+
+## 8. Project structure
+```
+public/                 ← web root
+  index.php             student storefront
+  order.php orders.php  confirmation + history
+  login.php register.php staff-login.php logout.php
+  auth/                 google.php, google-callback.php, dev-login.php (local only)
+  pos/index.php         staff POS
+  admin/                index (overview), orders, menu, availability, settings, export
+  api/                  cart, checkout, my-order, pos-orders, pos-action, availability, admin-order
+  assets/               css (app, store, pos), js, img
+  uploads/products/     manager-uploaded images (PHP execution disabled)
+src/                    bootstrap, db, auth, orders (business rules), settings, retention, views
+sql/schema.sql          tables, FKs, indexes, constraints
+sql/seed.sql            roles, demo accounts, categories, menu, ulam, settings
+bin/                    install, expire-orders, purge-student-data, hash-code, generate-menu-art
+tests/e2e.php           end-to-end workflow test
+```
+
+### Database tables
+`roles` (staff roles) · `users` · `student_profiles` · `menu_categories` · `products` · `inventory` · `meal_components` (ulam) · `cart_items` / `cart_item_components` · `orders` · `order_items` (historical price snapshot) · `order_item_components` (selected ulam) · `payments` · `audit_logs` · `system_settings` · `login_attempts` · `rate_limits`
+
+## 9. Notes before going live
+- The seeded menu images are **illustrated placeholders**. Replace them with real food photos in Menu → Edit → Image.
+- Set `APP_ENV=production`, serve over **HTTPS**, change the manager deletion code, and replace or deactivate the demo accounts (Settings → Staff management).
+- Fonts (Montserrat, Playfair Display) load from Google Fonts. The system fallback fonts are used offline.

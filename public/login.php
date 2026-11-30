@@ -11,18 +11,17 @@ render('head', ['title' => 'Sign in', 'bodyClass' => '']);
 <div class="auth">
   <section class="auth-art">
     <div class="brand">
-      <img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="">
       <div><b>WHOOW SABAW</b><small>Glitch's Cafeteria · 9F CIIT</small></div>
     </div>
     <h1>Skip the line. <em>Order ahead</em>, claim in minutes.</h1>
-    <p>Order your ₱80 student meal, snacks and drinks online, then pay and pick up at the 9th-floor counter.</p>
+    <p>Your meal, snacks and merienda is now available to order online! Login now to check today's menu.</p>
     <div class="pattern"></div>
   </section>
   <section class="auth-panel">
     <div class="auth-box">
       <div class="eyebrow">Students</div>
       <h2>Hello, CIITzen!</h2>
-      <p class="muted" style="margin:0 0 24px">Sign in with your school Google account (<?= e(implode(' or ', $domains)) ?>).</p>
+      <p class="muted" style="margin:0 0 24px">Sign in with your school Google account.</p>
       <?php if ($error): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?>
 
       <?php if ($googleReady): ?>
